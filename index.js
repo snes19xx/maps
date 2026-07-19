@@ -1,4 +1,4 @@
-const CATALOG = { main: 0, stylized: 0, class: 0 };
+const CATALOG = { main: 0, stylized: 0 };
 const SRC_CACHE = {};
 const PROBE_EXTS = ["webp", "png", "jpg"];
 
@@ -288,5 +288,4 @@ document.addEventListener("keydown", (e) => {
 Promise.all([
   loadGallery("main", "main-masonry"),
   loadGallery("stylized", "stylized-masonry"),
-  loadGallery("class", "class-masonry"),
 ]);
