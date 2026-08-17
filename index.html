@@ -24,10 +24,10 @@
         --ink: #1c1710;
         --ink-mid: #4a4235;
         --ink-light: #8a7d6b;
-        --ink-faint: #c8bfaa;
+        --ink-faint: #424241;
         --ink-ghost: #e2dbd0;
-        --gap: 4px;
-        --cols: 6;
+        --gap: 10px;
+        --cols: 8;
         --max-w: 1400px;
         --close: #eb2311;
       }
@@ -42,75 +42,32 @@
         color: var(--ink);
         -webkit-font-smoothing: antialiased;
         overflow-x: hidden;
-        padding-top: 50px;
       }
 
-      .topbar {
-        position: fixed;
-        top: 0;
-        left: 0;
-        right: 0;
-        height: 54px;
+      #top {
         display: flex;
-        align-items: center;
-        padding: 0 40px;
-        z-index: 200;
-        background: rgba(253, 251, 247, 0.96);
+        align-items: baseline;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px 24px;
+        padding: 28px 40px;
         border-bottom: 1px solid var(--ink-ghost);
       }
-      .back-link {
+      #top h1 {
+        font-size: 1rem;
+        font-weight: 500;
+        letter-spacing: 0.02em;
+      }
+      #top h1 a {
+        color: var(--ink);
+        text-decoration: none;
+      }
+      #top nav {
+        display: flex;
+        gap: 24px;
+      }
+      #top nav a {
         font-size: 0.72rem;
-        font-weight: 400;
-        letter-spacing: 0.05em;
-        text-transform: uppercase;
-        color: var(--ink-light);
-        text-decoration: none;
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        transition: color 0.2s;
-        z-index: 2;
-      }
-      .back-link svg {
-        width: 11px;
-        height: 11px;
-        stroke: currentColor;
-        fill: none;
-        stroke-width: 1.5;
-        transition: transform 0.2s;
-      }
-      .back-link:hover {
-        color: var(--ink);
-      }
-      .back-link:hover svg {
-        transform: translateX(-3px);
-      }
-      .wordmark {
-        position: absolute;
-        left: 50%;
-        transform: translateX(-50%);
-        text-decoration: none;
-        font-size: 0.85rem;
-        font-weight: 400;
-        letter-spacing: 0.15em;
-        text-transform: uppercase;
-        color: var(--ink);
-        z-index: 1;
-      }
-
-      .section-nav {
-        position: sticky;
-        top: 54px;
-        z-index: 100;
-        display: flex;
-        justify-content: center;
-        gap: 40px;
-        padding: 12px 40px;
-        background: rgba(253, 251, 247, 0.96);
-        border-bottom: 1px solid var(--ink-ghost);
-      }
-      .section-nav a {
-        font-size: 0.7rem;
         font-weight: 400;
         letter-spacing: 0.07em;
         text-transform: uppercase;
@@ -118,14 +75,14 @@
         text-decoration: none;
         transition: color 0.2s;
       }
-      .section-nav a:hover {
+      #top nav a:hover {
         color: var(--ink-mid);
       }
 
       .map-section {
-        padding: 32px 100px 10px;
+        padding: 32px 40px 10px;
         border-bottom: 1px solid var(--ink-ghost);
-        scroll-margin-top: 110px;
+        scroll-margin-top: 20px;
         content-visibility: auto;
         contain-intrinsic-size: 0 600px;
       }
@@ -139,10 +96,9 @@
       .section-head {
         display: flex;
         align-items: baseline;
-        justify-content: center;
-        gap: 12px;
-        margin: 0 auto 24px;
+        gap: 10px;
         max-width: var(--max-w);
+        margin: 0 auto 18px;
         opacity: 0;
         transform: translateY(8px);
         transition:
@@ -153,14 +109,13 @@
         opacity: 1;
         transform: translateY(0);
       }
-      .section-title {
+      .section-head h3 {
         font-size: 0.75rem;
         font-weight: 500;
         letter-spacing: 0.12em;
         text-transform: uppercase;
-        color: var(--ink);
       }
-      .section-count {
+      .section-head .section-count {
         font-size: 0.7rem;
         color: var(--ink-light);
       }
@@ -186,31 +141,19 @@
         position: relative;
         opacity: 0;
         transform: translateY(12px);
-        border: 1px solid var(--ink-ghost);
-        box-shadow: 0 4px 16px rgba(28, 23, 16, 0.04);
-        border-radius: 4px;
-        padding: 4px;
-        background: #fff;
         transition:
           opacity 0.6s ease,
-          transform 0.4s ease,
-          box-shadow 0.35s ease;
-        overflow: hidden;
+          transform 0.4s ease;
       }
       .gallery-item.visible {
         opacity: 1;
         transform: translateY(0);
       }
-      .gallery-item:hover {
-        box-shadow: 0 12px 32px rgba(28, 23, 16, 0.08);
-        transform: translateY(-4px);
-      }
 
       .gallery-item::before {
         content: "";
         position: absolute;
-        inset: 4px;
-        border-radius: 2px;
+        inset: 0;
         background: linear-gradient(
           90deg,
           var(--ink-ghost) 0%,
@@ -238,14 +181,28 @@
         display: block;
         width: 100%;
         z-index: 1;
-        border-radius: 2px;
         overflow: hidden;
+        border: 1px solid var(--ink-ghost);
+        box-shadow:
+          0 1px 3px rgba(28, 23, 16, 0.08),
+          0 6px 16px rgba(28, 23, 16, 0.06);
+        transition:
+          box-shadow 0.25s ease,
+          border-color 0.25s ease;
+      }
+      .gallery-item:hover .img-wrap {
+        border-color: var(--ink-faint);
+        box-shadow:
+          0 2px 6px rgba(28, 23, 16, 0.12),
+          0 12px 28px rgba(28, 23, 16, 0.1);
       }
 
       .img-wrap canvas {
-        display: block;
+        position: absolute;
+        inset: 0;
         width: 100%;
-        height: auto;
+        height: 100%;
+        object-fit: cover;
         filter: blur(4px) saturate(0.85);
         transform: scale(1.05);
         transition: opacity 0.5s ease;
@@ -267,47 +224,62 @@
         pointer-events: none;
       }
       .gallery-item:hover .img-wrap img {
-        filter: brightness(0.97);
+        filter: brightness(0.94);
+      }
+
+      .cap {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        padding: 6px 10px;
+        font-size: 0.6rem;
+        font-weight: 500;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: #fdfbf7;
+        background: linear-gradient(
+          to top,
+          rgba(28, 23, 16, 0.6),
+          rgba(28, 23, 16, 0)
+        );
+        opacity: 0;
+        transition: opacity 0.25s ease;
+        pointer-events: none;
+        z-index: 2;
+      }
+      .gallery-item:hover .cap,
+      .int-preview:hover .cap {
+        opacity: 1;
       }
 
       .int-grid {
         display: grid;
         grid-template-columns: 1fr;
-        gap: 6px;
+        gap: var(--gap);
         max-width: var(--max-w);
         margin: 0 auto;
       }
       .int-preview {
-        height: 200px;
+        height: 160px;
         overflow: hidden;
         cursor: pointer;
         position: relative;
-        background: #fff;
-        border: 1px solid var(--ink-ghost);
-        box-shadow: 0 4px 16px rgba(28, 23, 16, 0.04);
-        border-radius: 6px;
-        padding: 4px;
         opacity: 0;
         transform: translateY(12px);
         transition:
           opacity 0.7s ease,
-          transform 0.4s ease,
-          box-shadow 0.4s ease;
+          transform 0.4s ease;
       }
       .int-preview.visible {
         opacity: 1;
         transform: translateY(0);
-      }
-      .int-preview:hover {
-        box-shadow: 0 12px 32px rgba(28, 23, 16, 0.08);
-        transform: translateY(-4px);
       }
       .int-preview iframe {
         display: block;
         width: 100%;
         height: 100%;
         border: none;
-        border-radius: 2px;
         pointer-events: none;
       }
 
@@ -421,61 +393,44 @@
 
       @media (max-width: 1100px) {
         :root {
-          --cols: 5;
+          --cols: 6;
         }
       }
       @media (max-width: 800px) {
         :root {
           --cols: 4;
-          --gap: 4px;
+          --gap: 6px;
         }
         .int-preview {
-          height: 150px;
+          height: 130px;
         }
         .map-section {
           padding: 24px 24px 12px;
-          scroll-margin-top: 100px;
         }
-        .topbar,
-        .section-nav {
-          padding-left: 24px;
-          padding-right: 24px;
-        }
-        .section-nav {
-          gap: 20px;
-          top: 54px;
+        #top {
+          padding: 20px 24px;
         }
       }
       @media (max-width: 500px) {
         :root {
-          --cols: 2;
-        }
-        .section-nav {
-          flex-wrap: wrap;
-          gap: 12px;
-          justify-content: center;
+          --cols: 3;
         }
       }
     </style>
   </head>
   <body>
-    <div class="topbar">
-      <a href="../index.html" class="back-link">
-        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6" /></svg>
-        Portfolio
-      </a>
-      <a href="#" class="wordmark">Maps</a>
+    <div id="top">
+      <h1><a href="index.html">Maps</a></h1>
+      <nav class="section-nav">
+        <a href="https://snes19xx.github.io/">Portfolio</a>
+        <a href="#interactive">Interactive</a>
+        <a href="#static">Static</a>
+      </nav>
     </div>
-
-    <nav class="section-nav">
-      <a href="#interactive">Interactive</a>
-      <a href="#main">Main</a>
-      <a href="#stylized">Stylized</a>
-    </nav>
 
     <section class="map-section" id="interactive">
       <div class="section-head">
-        <span class="section-title">Interactive</span>
+        <h3>Interactive</h3>
         <span class="section-count">3 maps</span>
       </div>
       <div class="int-grid">
@@ -483,6 +438,7 @@
           class="int-preview"
           id="intPreview1"
           data-src="interactive_1.html"
+          data-label="Toronto by construction period"
           role="button"
           tabindex="0"
           aria-label="Open interactive map 1"
@@ -493,6 +449,7 @@
           class="int-preview"
           id="intPreview2"
           data-src="interactive_2.html"
+          data-label="Reported active clusters"
           role="button"
           tabindex="0"
           aria-label="Open interactive map 2"
@@ -503,6 +460,7 @@
           class="int-preview"
           id="intPreview3"
           data-src="ringsofsaturn/index.html"
+          data-label="Rings of Saturn"
           role="button"
           tabindex="0"
           aria-label="Open interactive map 3"
@@ -512,20 +470,12 @@
       </div>
     </section>
 
-    <section class="map-section" id="main">
+    <section class="map-section" id="static">
       <div class="section-head">
-        <span class="section-title">Main</span
-        ><span class="section-count" id="count-main">Loading...</span>
+        <h3>Static</h3>
+        <span class="section-count" id="count-static">Loading...</span>
       </div>
-      <div class="gallery-grid" id="main-masonry"></div>
-    </section>
-
-    <section class="map-section" id="stylized">
-      <div class="section-head">
-        <span class="section-title">Stylized</span
-        ><span class="section-count" id="count-stylized">Loading...</span>
-      </div>
-      <div class="gallery-grid" id="stylized-masonry"></div>
+      <div class="gallery-grid" id="static-masonry"></div>
     </section>
 
     <div class="lightbox" id="lightbox" role="dialog" aria-modal="true">

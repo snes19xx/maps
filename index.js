@@ -1,4 +1,4 @@
-const CATALOG = { main: 0, stylized: 0 };
+const CATALOG = { static: 0 };
 const SRC_CACHE = {};
 const PROBE_EXTS = ["webp", "png", "jpg"];
 
@@ -72,9 +72,8 @@ function probeImage(folder, num) {
   });
 }
 
-function addItem(result, cols, folder, numCols) {
+function addItem(result, cols, colHeights, folder) {
   const { src, thumbSrc, num, width, height } = result;
-  const colIdx = (num - 1) % numCols;
 
   SRC_CACHE[`${folder}-${num}`] = src;
   CATALOG[folder] = Math.max(CATALOG[folder], num);
@@ -93,7 +92,8 @@ function addItem(result, cols, folder, numCols) {
 
   const imgWrap = document.createElement("div");
   imgWrap.className = "img-wrap";
-  if (width && height) imgWrap.style.aspectRatio = `${width} / ${height}`;
+  const ratio = width && height ? height / width : 0.75;
+  imgWrap.style.aspectRatio = width && height ? `${width} / ${height}` : "";
 
   const canvas = document.createElement("canvas");
   const realImg = document.createElement("img");
@@ -103,6 +103,14 @@ function addItem(result, cols, folder, numCols) {
   imgWrap.appendChild(canvas);
   imgWrap.appendChild(realImg);
   item.appendChild(imgWrap);
+
+  const cap = document.createElement("span");
+  cap.className = "cap";
+  cap.textContent = num;
+  item.appendChild(cap);
+
+  const colIdx = colHeights.indexOf(Math.min(...colHeights));
+  colHeights[colIdx] += ratio;
   cols[colIdx].appendChild(item);
 
   const idx = num - 1;
@@ -120,11 +128,13 @@ async function loadGallery(folder, wrapperId) {
 
   const numCols = getNumCols();
   const cols = [];
+  const colHeights = [];
   for (let c = 0; c < numCols; c++) {
     const col = document.createElement("div");
     col.className = "masonry-col";
     wrap.appendChild(col);
     cols.push(col);
+    colHeights.push(0);
   }
 
   const BATCH_SIZE = 6;
@@ -140,7 +150,7 @@ async function loadGallery(folder, wrapperId) {
         running = false;
         break;
       }
-      addItem(result, cols, folder, numCols);
+      addItem(result, cols, colHeights, folder);
     }
 
     base += BATCH_SIZE;
@@ -209,13 +219,8 @@ function openLB(folder, idx) {
   document.body.style.overflow = "hidden";
 }
 
-function openInteractive(src, title) {
-  lbIsInt = true;
-  lbInner.innerHTML = `<iframe src="${src}"></iframe>`;
-  lbCounter.textContent = title;
-  lbPrev.style.display = lbNext.style.display = "none";
-  lightbox.classList.add("open");
-  document.body.style.overflow = "hidden";
+function openInteractive(src) {
+  window.open(src, "_blank");
 }
 
 function renderLB() {
@@ -274,18 +279,22 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "ArrowRight" && !lbIsInt) navigate(1);
 });
 
-["intPreview1", "intPreview2", "intPreview3"].forEach((id, idx) => {
+["intPreview1", "intPreview2", "intPreview3"].forEach((id) => {
   const el = document.getElementById(id);
   if (!el) return;
   const src = el.dataset.src;
-  const lbl = `Interactive Map ${idx + 1}`;
-  el.addEventListener("click", () => openInteractive(src, lbl));
+
+  if (el.dataset.label) {
+    const cap = document.createElement("span");
+    cap.className = "cap";
+    cap.textContent = el.dataset.label;
+    el.appendChild(cap);
+  }
+
+  el.addEventListener("click", () => openInteractive(src));
   el.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" || e.key === " ") openInteractive(src, lbl);
+    if (e.key === "Enter" || e.key === " ") openInteractive(src);
   });
 });
 
-Promise.all([
-  loadGallery("main", "main-masonry"),
-  loadGallery("stylized", "stylized-masonry"),
-]);
+loadGallery("static", "static-masonry");
