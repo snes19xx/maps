@@ -4,6 +4,9 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Maps - Sandesh Bhandari</title>
+    <link rel="preload" href="manifest.json" as="fetch" />
+    <link rel="preload" href="previews/ringsofsaturn.webp" as="image" />
+    <script src="index.js" defer></script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -27,7 +30,7 @@
         --ink-faint: #424241;
         --ink-ghost: #e2dbd0;
         --gap: 10px;
-        --cols: 8;
+        --cols: 6;
         --max-w: 1400px;
         --close: #eb2311;
       }
@@ -109,6 +112,9 @@
         opacity: 1;
         transform: translateY(0);
       }
+      #interactive .section-head {
+        max-width: calc(var(--max-w) * 10.95);
+      }
       .section-head h3 {
         font-size: 0.75rem;
         font-weight: 500;
@@ -150,32 +156,6 @@
         transform: translateY(0);
       }
 
-      .gallery-item::before {
-        content: "";
-        position: absolute;
-        inset: 0;
-        background: linear-gradient(
-          90deg,
-          var(--ink-ghost) 0%,
-          #ede7db 50%,
-          var(--ink-ghost) 100%
-        );
-        background-size: 200% 100%;
-        animation: shimmer 1.5s ease-in-out infinite;
-        z-index: 0;
-      }
-      .gallery-item.loaded::before {
-        display: none;
-      }
-      @keyframes shimmer {
-        0% {
-          background-position: 200% 0;
-        }
-        100% {
-          background-position: -200% 0;
-        }
-      }
-
       .img-wrap {
         position: relative;
         display: block;
@@ -197,15 +177,22 @@
           0 12px 28px rgba(28, 23, 16, 0.1);
       }
 
-      .img-wrap canvas {
+      .img-wrap::before,
+      .lb-holder::before {
+        content: "";
         position: absolute;
         inset: 0;
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        filter: blur(4px) saturate(0.85);
-        transform: scale(1.05);
-        transition: opacity 0.5s ease;
+        background-image: var(--lqip);
+        background-size: cover;
+        background-position: center;
+        filter: blur(8px) saturate(0.85);
+        transform: scale(1.06);
+        opacity: 1;
+        transition: opacity 0.45s ease;
+      }
+      .img-wrap.loaded::before,
+      .lb-holder.loaded::before {
+        opacity: 0;
       }
       .img-wrap img {
         position: absolute;
@@ -213,74 +200,78 @@
         width: 100%;
         height: 100%;
         object-fit: cover;
-        opacity: 0;
-        transition: opacity 0.55s ease;
+        display: block;
+        transition: filter 0.25s ease;
       }
-      .img-wrap img.revealed {
-        opacity: 1;
-      }
-      .img-wrap canvas.hidden {
-        opacity: 0;
-        pointer-events: none;
-      }
-      .gallery-item:hover .img-wrap img {
-        filter: brightness(0.94);
-      }
+
 
       .cap {
         position: absolute;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        padding: 6px 10px;
-        font-size: 0.6rem;
-        font-weight: 500;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-        color: #fdfbf7;
-        background: linear-gradient(
-          to top,
-          rgba(28, 23, 16, 0.6),
-          rgba(28, 23, 16, 0)
-        );
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        text-wrap: balance;
+        padding: 12px 14px;
+        font-size: 0.78rem;
+        font-weight: 400;
+        line-height: 1.4;
+        color: var(--ink);
+        background: var(--cream);
         opacity: 0;
-        transition: opacity 0.25s ease;
+        transition: opacity 0.2s ease;
         pointer-events: none;
         z-index: 2;
       }
       .gallery-item:hover .cap,
-      .int-preview:hover .cap {
+      .gallery-item:focus-visible .cap,
+      .int-preview:hover .cap,
+      .int-preview:focus-visible .cap {
         opacity: 1;
       }
 
       .int-grid {
         display: grid;
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(3, 1fr);
         gap: var(--gap);
-        max-width: var(--max-w);
+        max-width: calc(var(--max-w) * 1.25);
         margin: 0 auto;
       }
       .int-preview {
-        height: 160px;
+        aspect-ratio: 16 / 10;
         overflow: hidden;
         cursor: pointer;
         position: relative;
+        background: var(--ink-ghost);
+        border: 1px solid var(--ink-ghost);
+        box-shadow:
+          0 1px 3px rgba(28, 23, 16, 0.08),
+          0 6px 16px rgba(28, 23, 16, 0.06);
         opacity: 0;
         transform: translateY(12px);
         transition:
           opacity 0.7s ease,
-          transform 0.4s ease;
+          transform 0.4s ease,
+          border-color 0.25s ease,
+          box-shadow 0.25s ease;
+      }
+      .int-preview:hover {
+        border-color: var(--ink-faint);
+        box-shadow:
+          0 2px 6px rgba(28, 23, 16, 0.12),
+          0 12px 28px rgba(28, 23, 16, 0.1);
       }
       .int-preview.visible {
         opacity: 1;
         transform: translateY(0);
       }
-      .int-preview iframe {
+      .int-preview img {
         display: block;
         width: 100%;
         height: 100%;
-        border: none;
-        pointer-events: none;
+        object-fit: cover;
+        object-position: top center;
       }
 
       .lightbox {
@@ -307,18 +298,18 @@
         justify-content: center;
         transition: opacity 0.2s ease;
       }
-      .lb-inner img {
-        max-width: 88vw;
-        max-height: 87vh;
-        object-fit: contain;
-        display: block;
+      .lb-holder {
+        position: relative;
+        aspect-ratio: var(--ar, 1);
+        width: min(88vw, calc(87vh * var(--ar, 1)));
+        overflow: hidden;
       }
-      .lb-inner iframe {
-        width: 88vw;
-        height: 84vh;
-        border: none;
-        background: #fff;
-        box-shadow: 0 4px 40px rgba(28, 23, 16, 0.1);
+      .lb-inner img {
+        position: relative;
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
       }
       .lb-close {
         position: fixed;
@@ -393,16 +384,16 @@
 
       @media (max-width: 1100px) {
         :root {
-          --cols: 6;
+          --cols: 5;
         }
       }
       @media (max-width: 800px) {
         :root {
-          --cols: 4;
+          --cols: 3;
           --gap: 6px;
         }
-        .int-preview {
-          height: 130px;
+        .int-grid {
+          grid-template-columns: 1fr;
         }
         .map-section {
           padding: 24px 24px 12px;
@@ -413,7 +404,7 @@
       }
       @media (max-width: 500px) {
         :root {
-          --cols: 3;
+          --cols: 2;
         }
       }
     </style>
@@ -422,7 +413,6 @@
     <div id="top">
       <h1><a href="index.html">Maps</a></h1>
       <nav class="section-nav">
-        <a href="https://snes19xx.github.io/">Portfolio</a>
         <a href="#interactive">Interactive</a>
         <a href="#static">Static</a>
       </nav>
@@ -436,36 +426,54 @@
       <div class="int-grid">
         <div
           class="int-preview"
-          id="intPreview1"
-          data-src="interactive_1.html"
-          data-label="Toronto by construction period"
+          id="intPreview3"
+          data-src="ringsofsaturn/index.html"
+          data-label="The Rings of Saturn"
           role="button"
           tabindex="0"
-          aria-label="Open interactive map 1"
+          aria-label="Open The Rings of Saturn"
         >
-          <iframe scrolling="no" tabindex="-1"></iframe>
+          <img
+            src="previews/ringsofsaturn.webp"
+            width="1080"
+            height="675"
+            alt="The Rings of Saturn"
+            decoding="async"
+          />
+        </div>
+        <div
+          class="int-preview"
+          id="intPreview1"
+          data-src="interactive_1.html"
+          data-label="Toronto by Construction Period"
+          role="button"
+          tabindex="0"
+          aria-label="Open Toronto by Construction Period"
+        >
+          <img
+            src="previews/interactive_1.webp"
+            width="1080"
+            height="675"
+            alt="Toronto by Construction Period"
+            decoding="async"
+          />
         </div>
         <div
           class="int-preview"
           id="intPreview2"
           data-src="interactive_2.html"
-          data-label="Reported active clusters"
+          data-label="Toronto Building Permits"
           role="button"
           tabindex="0"
-          aria-label="Open interactive map 2"
+          aria-label="Toronto Building Permits"
         >
-          <iframe scrolling="no" tabindex="-1"></iframe>
-        </div>
-        <div
-          class="int-preview"
-          id="intPreview3"
-          data-src="ringsofsaturn/index.html"
-          data-label="Rings of Saturn"
-          role="button"
-          tabindex="0"
-          aria-label="Open interactive map 3"
-        >
-          <iframe scrolling="no" tabindex="-1"></iframe>
+          <img
+            src="previews/interactive_2.webp"
+            width="1080"
+            height="675"
+            alt="Toronto Building Permits"
+            decoding="async"
+          />
         </div>
       </div>
     </section>
@@ -491,7 +499,5 @@
       <button class="lb-nav next" id="lbNext">→</button>
       <div class="lb-counter" id="lbCounter"></div>
     </div>
-
-    <script src="index.js"></script>
   </body>
 </html>

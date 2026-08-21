@@ -1,6 +1,6 @@
-const CATALOG = { static: 0 };
-const SRC_CACHE = {};
-const PROBE_EXTS = ["webp", "png", "jpg"];
+const MANIFEST_URL = "manifest.json";
+
+const CATALOG = {};
 
 function getNumCols() {
   return (
@@ -12,169 +12,131 @@ function getNumCols() {
   );
 }
 
-function drawPlaceholder(sourceImg, canvas) {
-  const W = 20;
-  const H = sourceImg.naturalHeight
-    ? Math.round((20 * sourceImg.naturalHeight) / sourceImg.naturalWidth)
-    : 14;
-  canvas.width = W;
-  canvas.height = H;
-  try {
-    canvas.getContext("2d").drawImage(sourceImg, 0, 0, W, H);
-  } catch (_) {}
+const revealObs = new IntersectionObserver(
+  (entries) => {
+    entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      revealObs.unobserve(e.target);
+      e.target.classList.add("visible");
+    });
+  },
+  { threshold: 0.01, rootMargin: "0px 0px 200px 0px" },
+);
+
+function markLoaded(item, img) {
+  const done = () => item.querySelector(".img-wrap").classList.add("loaded");
+  if (img.complete) done();
+  else {
+    img.addEventListener("load", done, { once: true });
+    img.addEventListener("error", done, { once: true });
+  }
 }
 
-function loadWithBlurup(item, src) {
-  const imgWrap = item.querySelector(".img-wrap");
-  const canvas = imgWrap.querySelector("canvas");
-  const img = imgWrap.querySelector("img");
-
-  img.src = src;
-  img.onload = () => {
-    drawPlaceholder(img, canvas);
-    const reveal = () => {
-      img.classList.add("revealed");
-      canvas.classList.add("hidden");
-      item.classList.add("loaded");
-    };
-    img.decode ? img.decode().then(reveal).catch(reveal) : reveal();
-  };
-  img.onerror = () => item.classList.add("loaded");
-}
-
-function probeImage(folder, num) {
-  return new Promise((resolve) => {
-    let extIdx = 0;
-
-    function tryNext() {
-      if (extIdx >= PROBE_EXTS.length) {
-        resolve(null);
-        return;
-      }
-      const ext = PROBE_EXTS[extIdx++];
-      const src = `${folder}/${num}.${ext}`;
-      const thumbSrc = `${folder}/thumbnails/${num}_thumbnail.webp`;
-
-      const img = new Image();
-      img.onload = () =>
-        resolve({
-          src,
-          thumbSrc,
-          num,
-          width: img.naturalWidth,
-          height: img.naturalHeight,
-        });
-      img.onerror = tryNext;
-      img.src = thumbSrc;
-    }
-
-    tryNext();
-  });
-}
-
-function addItem(result, cols, colHeights, folder) {
-  const { src, thumbSrc, num, width, height } = result;
-
-  SRC_CACHE[`${folder}-${num}`] = src;
-  CATALOG[folder] = Math.max(CATALOG[folder], num);
-  document.getElementById(`count-${folder}`).textContent =
-    `${CATALOG[folder]} maps`;
+function buildItem(entry, folder, index) {
+  const { n, w, h, lqip } = entry;
+  const title = entry.t || `${folder} map ${n}`;
 
   const item = document.createElement("div");
   item.className = "gallery-item";
   item.tabIndex = 0;
   item.setAttribute("role", "button");
-  item.setAttribute("aria-label", `View ${folder} map ${num}`);
-  item._src = src;
-  item._thumbSrc = thumbSrc;
-  item._folder = folder;
-  item._num = num;
+  item.setAttribute("aria-label", `View ${title}`);
 
   const imgWrap = document.createElement("div");
   imgWrap.className = "img-wrap";
-  const ratio = width && height ? height / width : 0.75;
-  imgWrap.style.aspectRatio = width && height ? `${width} / ${height}` : "";
+  imgWrap.style.aspectRatio = `${w} / ${h}`;
+  if (lqip) imgWrap.style.setProperty("--lqip", `url("${lqip}")`);
 
-  const canvas = document.createElement("canvas");
-  const realImg = document.createElement("img");
-  realImg.alt = `${folder} map ${num}`;
-  realImg.decoding = "async";
+  const img = document.createElement("img");
+  img.alt = title;
+  img.decoding = "async";
+  img.loading = "lazy";
+  if (index < 8) img.loading = "eager";
+  img.src = `${folder}/thumbnails/${n}_thumbnail.webp`;
 
-  imgWrap.appendChild(canvas);
-  imgWrap.appendChild(realImg);
+  imgWrap.appendChild(img);
   item.appendChild(imgWrap);
+  markLoaded(item, img);
 
   const cap = document.createElement("span");
   cap.className = "cap";
-  cap.textContent = num;
+  cap.textContent = title;
   item.appendChild(cap);
 
-  const colIdx = colHeights.indexOf(Math.min(...colHeights));
-  colHeights[colIdx] += ratio;
-  cols[colIdx].appendChild(item);
-
-  const idx = num - 1;
-  item.addEventListener("click", () => openLB(folder, idx));
+  item.addEventListener("click", () => openLB(folder, index));
   item.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" || e.key === " ") openLB(folder, idx);
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      openLB(folder, index);
+    }
   });
 
-  lazyObs.observe(item);
+  revealObs.observe(item);
+  return item;
 }
 
-async function loadGallery(folder, wrapperId) {
+function renderGallery(folder, wrapperId, entries) {
   const wrap = document.getElementById(wrapperId);
-  wrap.innerHTML = "";
-
   const numCols = getNumCols();
+
   const cols = [];
   const colHeights = [];
+  const frag = document.createDocumentFragment();
   for (let c = 0; c < numCols; c++) {
     const col = document.createElement("div");
     col.className = "masonry-col";
-    wrap.appendChild(col);
+    frag.appendChild(col);
     cols.push(col);
     colHeights.push(0);
   }
 
-  const BATCH_SIZE = 6;
-  let base = 1;
-  let running = true;
+  entries.forEach((entry, index) => {
+    const item = buildItem(entry, folder, index);
+    const colIdx = colHeights.indexOf(Math.min(...colHeights));
+    colHeights[colIdx] += entry.h / entry.w;
+    cols[colIdx].appendChild(item);
+    item.style.transitionDelay = (index % 5) * 40 + "ms";
+  });
 
-  while (running) {
-    const nums = Array.from({ length: BATCH_SIZE }, (_, k) => base + k);
-    const results = await Promise.all(nums.map((n) => probeImage(folder, n)));
+  wrap.replaceChildren(frag);
 
-    for (const result of results) {
-      if (!result) {
-        running = false;
-        break;
-      }
-      addItem(result, cols, colHeights, folder);
-    }
-
-    base += BATCH_SIZE;
-  }
-
-  if (CATALOG[folder] === 0) {
-    document.getElementById(`count-${folder}`).textContent = "0 maps";
-  }
+  const count = document.getElementById(`count-${folder}`);
+  if (count) count.textContent = `${entries.length} maps`;
 }
 
-const lazyObs = new IntersectionObserver(
-  (entries) => {
-    entries.forEach((e) => {
-      if (!e.isIntersecting) return;
-      lazyObs.unobserve(e.target);
-      const item = e.target;
-      const siblings = Array.from(item.parentElement.children);
-      item.style.transitionDelay = (siblings.indexOf(item) % 5) * 40 + "ms";
-      item.classList.add("visible");
-      loadWithBlurup(item, item._thumbSrc);
-    });
-  },
-  { threshold: 0.01, rootMargin: "0px 0px 300px 0px" },
-);
+let relayoutTimer = null;
+let lastCols = getNumCols();
+
+async function loadGalleries() {
+  let manifest;
+  try {
+    manifest = await fetch(MANIFEST_URL).then((r) => r.json());
+  } catch (_) {
+    const count = document.getElementById("count-static");
+    if (count) count.textContent = "unavailable";
+    return;
+  }
+
+  Object.entries(manifest).forEach(([folder, entries]) => {
+    CATALOG[folder] = entries;
+    renderGallery(folder, `${folder}-masonry`, entries);
+  });
+
+  window.addEventListener("resize", () => {
+    clearTimeout(relayoutTimer);
+    relayoutTimer = setTimeout(() => {
+      const cols = getNumCols();
+      if (cols === lastCols) return;
+      lastCols = cols;
+      Object.entries(CATALOG).forEach(([folder, entries]) => {
+        renderGallery(folder, `${folder}-masonry`, entries);
+        document
+          .querySelectorAll(`#${folder}-masonry .gallery-item`)
+          .forEach((el) => el.classList.add("visible"));
+      });
+    }, 200);
+  });
+}
 
 const sectionObs = new IntersectionObserver(
   (entries) => {
@@ -182,14 +144,6 @@ const sectionObs = new IntersectionObserver(
       if (!e.isIntersecting) return;
       e.target.classList.add("visible");
       sectionObs.unobserve(e.target);
-
-      if (e.target.classList.contains("int-preview")) {
-        const iframe = e.target.querySelector("iframe");
-        const src = e.target.dataset.src;
-        if (iframe && src && !iframe.src.endsWith(src)) {
-          iframe.src = src;
-        }
-      }
     });
   },
   { threshold: 0.06 },
@@ -205,64 +159,74 @@ const lbPrev = document.getElementById("lbPrev");
 const lbNext = document.getElementById("lbNext");
 let lbFolder = null,
   lbIdx = 0,
-  lbCount = 0,
-  lbIsInt = false;
+  lbCount = 0;
+
+function fullSrc(folder, n) {
+  return `${folder}/display/${n}.webp`;
+}
 
 function openLB(folder, idx) {
-  lbIsInt = false;
   lbFolder = folder;
   lbIdx = idx;
-  lbCount = CATALOG[folder];
-  lbPrev.style.display = lbNext.style.display = "";
+  lbCount = CATALOG[folder].length;
   renderLB();
   lightbox.classList.add("open");
   document.body.style.overflow = "hidden";
 }
 
-function openInteractive(src) {
-  window.open(src, "_blank");
+function prefetch(idx) {
+  const entry = CATALOG[lbFolder] && CATALOG[lbFolder][idx];
+  if (!entry) return;
+  new Image().src = fullSrc(lbFolder, entry.n);
 }
 
 function renderLB() {
-  const num = lbIdx + 1;
-  const src = SRC_CACHE[`${lbFolder}-${num}`] || `${lbFolder}/${num}.webp`;
+  const entry = CATALOG[lbFolder][lbIdx];
+  const n = entry.n;
+
+  const holder = document.createElement("div");
+  holder.className = "lb-holder";
+  holder.style.setProperty("--ar", entry.w / entry.h);
+  if (entry.lqip) holder.style.setProperty("--lqip", `url("${entry.lqip}")`);
 
   const img = new Image();
-  img.alt = `Map ${num}`;
+  img.alt = entry.t || `Map ${n}`;
   img.decoding = "async";
-  const show = () => {
-    lbInner.innerHTML = "";
-    lbInner.appendChild(img);
-  };
-  img.onload = () =>
-    img.decode ? img.decode().then(show).catch(show) : show();
-  img.onerror = () => {
-    if (src.endsWith(".webp")) img.src = src.replace(".webp", ".png");
-    else if (src.endsWith(".png")) img.src = src.replace(".png", ".jpg");
-  };
-  img.src = src;
+  img.addEventListener("load", () => holder.classList.add("loaded"), {
+    once: true,
+  });
+  img.addEventListener(
+    "error",
+    () => {
+      if (img.src.includes("/display/")) img.src = `${lbFolder}/${n}.webp`;
+    },
+    { once: true },
+  );
+  img.src = fullSrc(lbFolder, n);
 
-  lbCounter.textContent = `${lbFolder} · ${num} / ${lbCount}`;
+  holder.appendChild(img);
+  lbInner.replaceChildren(holder);
+
+  lbCounter.textContent = entry.t
+    ? `${entry.t} · ${lbIdx + 1} / ${lbCount}`
+    : `${lbFolder} · ${lbIdx + 1} / ${lbCount}`;
   lbPrev.disabled = lbIdx === 0;
   lbNext.disabled = lbIdx === lbCount - 1;
+
+  prefetch(lbIdx + 1);
+  prefetch(lbIdx - 1);
 }
 
 function navigate(dir) {
   const n = lbIdx + dir;
   if (n < 0 || n >= lbCount) return;
   lbIdx = n;
-  lbInner.style.opacity = "0";
-  setTimeout(() => {
-    renderLB();
-    lbInner.style.opacity = "1";
-  }, 160);
+  renderLB();
 }
 
 function closeLB() {
   lightbox.classList.remove("open");
-  setTimeout(() => {
-    lbInner.innerHTML = "";
-  }, 300);
+  setTimeout(() => lbInner.replaceChildren(), 300);
   document.body.style.overflow = "";
 }
 
@@ -275,14 +239,13 @@ lightbox.addEventListener("click", (e) => {
 document.addEventListener("keydown", (e) => {
   if (!lightbox.classList.contains("open")) return;
   if (e.key === "Escape") closeLB();
-  if (e.key === "ArrowLeft" && !lbIsInt) navigate(-1);
-  if (e.key === "ArrowRight" && !lbIsInt) navigate(1);
+  if (e.key === "ArrowLeft") navigate(-1);
+  if (e.key === "ArrowRight") navigate(1);
 });
 
-["intPreview1", "intPreview2", "intPreview3"].forEach((id) => {
-  const el = document.getElementById(id);
-  if (!el) return;
+document.querySelectorAll(".int-preview").forEach((el) => {
   const src = el.dataset.src;
+  const open = () => window.open(src, "_blank");
 
   if (el.dataset.label) {
     const cap = document.createElement("span");
@@ -291,10 +254,13 @@ document.addEventListener("keydown", (e) => {
     el.appendChild(cap);
   }
 
-  el.addEventListener("click", () => openInteractive(src));
+  el.addEventListener("click", open);
   el.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" || e.key === " ") openInteractive(src);
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      open();
+    }
   });
 });
 
-loadGallery("static", "static-masonry");
+loadGalleries();
