@@ -75,8 +75,8 @@ function buildItem(entry, folder, index) {
   return item;
 }
 
-function renderGallery(folder, wrapperId, entries) {
-  const wrap = document.getElementById(wrapperId);
+function renderGallery(folder, gridId, entries) {
+  const wrap = document.getElementById(gridId);
   const numCols = getNumCols();
 
   const cols = [];
@@ -205,7 +205,9 @@ function renderLB() {
   img.src = fullSrc(lbFolder, n);
 
   holder.appendChild(img);
+  lightbox.classList.remove("zoomed");
   lbInner.replaceChildren(holder);
+  enableZoom(holder, img, entry);
 
   lbCounter.textContent = entry.t
     ? `${entry.t} · ${lbIdx + 1} / ${lbCount}`
@@ -217,6 +219,62 @@ function renderLB() {
   prefetch(lbIdx - 1);
 }
 
+function enableZoom(holder, img, entry) {
+  let drag = null;
+
+  holder.addEventListener("pointerdown", (e) => {
+    if (!lightbox.classList.contains("zoomed")) return;
+    drag = {
+      x: e.clientX,
+      y: e.clientY,
+      left: lbInner.scrollLeft,
+      top: lbInner.scrollTop,
+      moved: false,
+    };
+    holder.setPointerCapture(e.pointerId);
+    holder.classList.add("dragging");
+  });
+
+  holder.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x;
+    const dy = e.clientY - drag.y;
+    if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true;
+    lbInner.scrollLeft = drag.left - dx;
+    lbInner.scrollTop = drag.top - dy;
+  });
+
+  const endDrag = () => holder.classList.remove("dragging");
+  holder.addEventListener("pointerup", endDrag);
+  holder.addEventListener("pointercancel", () => {
+    endDrag();
+    drag = null;
+  });
+
+  holder.addEventListener("click", (e) => {
+    if (drag && drag.moved) {
+      drag = null;
+      return;
+    }
+    drag = null;
+
+    if (lightbox.classList.contains("zoomed")) {
+      lightbox.classList.remove("zoomed");
+      holder.style.width = "";
+      return;
+    }
+
+    const r = holder.getBoundingClientRect();
+    const fx = (e.clientX - r.left) / r.width;
+    const fy = (e.clientY - r.top) / r.height;
+    img.src = `${lbFolder}/${entry.n}.webp`;
+    holder.style.width = `${entry.w}px`;
+    lightbox.classList.add("zoomed");
+    lbInner.scrollLeft = fx * entry.w - lbInner.clientWidth / 2;
+    lbInner.scrollTop = fy * entry.h - lbInner.clientHeight / 2;
+  });
+}
+
 function navigate(dir) {
   const n = lbIdx + dir;
   if (n < 0 || n >= lbCount) return;
@@ -225,7 +283,7 @@ function navigate(dir) {
 }
 
 function closeLB() {
-  lightbox.classList.remove("open");
+  lightbox.classList.remove("open", "zoomed");
   setTimeout(() => lbInner.replaceChildren(), 300);
   document.body.style.overflow = "";
 }

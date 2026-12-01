@@ -310,6 +310,28 @@
         height: 100%;
         object-fit: contain;
       }
+      .lb-holder {
+        cursor: zoom-in;
+      }
+      .lightbox.zoomed .lb-inner {
+        position: fixed;
+        inset: 0;
+        max-width: none;
+        max-height: none;
+        display: block;
+        overflow: auto;
+        overscroll-behavior: contain;
+      }
+      .lightbox.zoomed .lb-holder {
+        margin: 0 auto;
+        cursor: grab;
+      }
+      .lightbox.zoomed .lb-holder.dragging {
+        cursor: grabbing;
+      }
+      .lightbox.zoomed .lb-counter {
+        z-index: 3001;
+      }
       .lb-close {
         position: fixed;
         top: 22px;
@@ -413,10 +435,19 @@
       <h1><a href="index.html">Maps</a></h1>
       <nav class="section-nav">
         <a href="https://github.com/snes19xx">Github</a>
+        <a href="#zelda">Zelda Collection</a>
         <a href="#interactive">Interactive</a>
         <a href="#static">Static</a>
       </nav>
     </div>
+
+    <section class="map-section" id="zelda">
+      <div class="section-head">
+        <h3>Zelda Collection</h3>
+        <span class="section-count" id="count-zelda">Loading...</span>
+      </div>
+      <div class="gallery-grid" id="zelda-masonry"></div>
+    </section>
 
     <section class="map-section" id="interactive">
       <div class="section-head">
