@@ -32,8 +32,12 @@ function markLoaded(item, img) {
   }
 }
 
+function thumbRatio(entry) {
+  return entry.tr || entry.h / entry.w;
+}
+
 function buildItem(entry, folder, index) {
-  const { n, w, h, lqip } = entry;
+  const { n, lqip } = entry;
   const title = entry.t || `${folder} map ${n}`;
 
   const item = document.createElement("div");
@@ -43,8 +47,8 @@ function buildItem(entry, folder, index) {
   item.setAttribute("aria-label", `View ${title}`);
 
   const imgWrap = document.createElement("div");
-  imgWrap.className = "img-wrap";
-  imgWrap.style.aspectRatio = `${w} / ${h}`;
+  imgWrap.className = entry.tr ? "img-wrap fit" : "img-wrap";
+  imgWrap.style.aspectRatio = `1 / ${thumbRatio(entry)}`;
   if (lqip) imgWrap.style.setProperty("--lqip", `url("${lqip}")`);
 
   const img = document.createElement("img");
@@ -93,7 +97,7 @@ function renderGallery(folder, gridId, entries) {
   entries.forEach((entry, index) => {
     const item = buildItem(entry, folder, index);
     const colIdx = colHeights.indexOf(Math.min(...colHeights));
-    colHeights[colIdx] += entry.h / entry.w;
+    colHeights[colIdx] += thumbRatio(entry);
     cols[colIdx].appendChild(item);
     item.style.transitionDelay = (index % 5) * 40 + "ms";
   });

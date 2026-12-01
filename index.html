@@ -33,7 +33,7 @@
         --gap: 14px;
         --cols: 6;
         --max-w: 1400px;
-        --close: #eb2311;
+        --accent: #3b5b7a;
       }
 
       html {
@@ -58,10 +58,13 @@
         border-bottom: 1px solid var(--ink-ghost);
       }
       #top h1 {
-        font-size: 0.9rem;
-        font-weight: 500;
-        letter-spacing: 0.3em;
-        text-transform: uppercase;
+        font-family: "Source Serif 4", serif;
+        font-style: italic;
+        font-size: 1.9rem;
+        font-weight: 400;
+        line-height: 1;
+        letter-spacing: 0.01em;
+        text-transform: lowercase;
       }
       #top h1 a {
         color: var(--ink);
@@ -81,7 +84,7 @@
         transition: color 0.2s;
       }
       #top nav a:hover {
-        color: var(--ink-mid);
+        color: var(--accent);
       }
 
       .map-section {
@@ -127,7 +130,7 @@
         font-family: "Source Serif 4", serif;
         font-style: italic;
         font-size: 0.82rem;
-        color: var(--ink-light);
+        color: var(--accent);
       }
 
       .gallery-grid {
@@ -215,6 +218,13 @@
         display: block;
         transition: filter 0.25s ease;
       }
+      .img-wrap.fit img {
+        object-fit: contain;
+      }
+      .img-wrap.fit::before {
+        background-size: contain;
+        background-repeat: no-repeat;
+      }
 
       .cap {
         position: absolute;
@@ -246,8 +256,8 @@
         display: grid;
         grid-template-columns: repeat(3, 1fr);
         gap: var(--gap);
-        max-width: calc(var(--max-w) * 1.25);
-        margin: 0 auto;
+        max-width: 1050px;
+        margin: 0;
       }
       .int-preview {
         aspect-ratio: 16 / 10;
@@ -353,7 +363,7 @@
         font-weight: 500;
         letter-spacing: 0.08em;
         text-transform: uppercase;
-        color: var(--close);
+        color: var(--accent);
         cursor: pointer;
         display: flex;
         align-items: center;
@@ -388,7 +398,7 @@
         line-height: 1;
       }
       .lb-nav:hover {
-        color: var(--ink-mid);
+        color: var(--accent);
       }
       .lb-nav:disabled {
         opacity: 0.15;
