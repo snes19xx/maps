@@ -29,7 +29,8 @@
         --ink-light: #8a7d6b;
         --ink-faint: #424241;
         --ink-ghost: #e2dbd0;
-        --gap: 10px;
+        --rule: #cfc5b6;
+        --gap: 14px;
         --cols: 6;
         --max-w: 1400px;
         --close: #eb2311;
@@ -148,11 +149,26 @@
         display: block;
         cursor: pointer;
         position: relative;
+        padding: 4px;
+        background: var(--cream);
+        border: 1px solid var(--rule);
+        box-shadow:
+          0 1px 3px rgba(28, 23, 16, 0.08),
+          0 6px 16px rgba(28, 23, 16, 0.06);
         opacity: 0;
         transform: translateY(12px);
         transition:
           opacity 0.6s ease,
-          transform 0.4s ease;
+          transform 0.4s ease,
+          border-color 0.25s ease,
+          box-shadow 0.25s ease;
+      }
+      .gallery-item:hover,
+      .int-preview:hover {
+        border-color: var(--ink-light);
+        box-shadow:
+          0 2px 6px rgba(28, 23, 16, 0.12),
+          0 12px 28px rgba(28, 23, 16, 0.1);
       }
       .gallery-item.visible {
         opacity: 1;
@@ -166,18 +182,11 @@
         z-index: 1;
         overflow: hidden;
         border: 1px solid var(--ink-ghost);
-        box-shadow:
-          0 1px 3px rgba(28, 23, 16, 0.08),
-          0 6px 16px rgba(28, 23, 16, 0.06);
-        transition:
-          box-shadow 0.25s ease,
-          border-color 0.25s ease;
+        transition: border-color 0.25s ease;
       }
-      .gallery-item:hover .img-wrap {
+      .gallery-item:hover .img-wrap,
+      .int-preview:hover img {
         border-color: var(--ink-faint);
-        box-shadow:
-          0 2px 6px rgba(28, 23, 16, 0.12),
-          0 12px 28px rgba(28, 23, 16, 0.1);
       }
 
       .img-wrap::before,
@@ -245,8 +254,9 @@
         overflow: hidden;
         cursor: pointer;
         position: relative;
-        background: var(--ink-ghost);
-        border: 1px solid var(--ink-ghost);
+        padding: 4px;
+        background: var(--cream);
+        border: 1px solid var(--rule);
         box-shadow:
           0 1px 3px rgba(28, 23, 16, 0.08),
           0 6px 16px rgba(28, 23, 16, 0.06);
@@ -258,12 +268,6 @@
           border-color 0.25s ease,
           box-shadow 0.25s ease;
       }
-      .int-preview:hover {
-        border-color: var(--ink-faint);
-        box-shadow:
-          0 2px 6px rgba(28, 23, 16, 0.12),
-          0 12px 28px rgba(28, 23, 16, 0.1);
-      }
       .int-preview.visible {
         opacity: 1;
         transform: translateY(0);
@@ -274,6 +278,9 @@
         height: 100%;
         object-fit: cover;
         object-position: top center;
+        background: var(--ink-ghost);
+        border: 1px solid var(--ink-ghost);
+        transition: border-color 0.25s ease;
       }
 
       .lightbox {
@@ -414,7 +421,7 @@
       @media (max-width: 800px) {
         :root {
           --cols: 3;
-          --gap: 6px;
+          --gap: 8px;
         }
         .int-grid {
           grid-template-columns: 1fr;
