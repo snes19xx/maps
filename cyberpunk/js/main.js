@@ -129,6 +129,45 @@ addEventListener("keydown", (e) => {
   else flyTo(e.key);
 });
 
+const downloads = new Map();
+const loadingBar = document.querySelector("#loading .bar > div");
+const loadingCount = document.querySelector("#loading .count");
+
+function showProgress() {
+  let loaded = 0;
+  let total = 0;
+  for (const d of downloads.values()) {
+    loaded += d.loaded;
+    total += d.total;
+  }
+  if (!total) return;
+  const mb = (n) => (n / 1e6).toFixed(1);
+  loadingBar.style.transform = `scaleX(${loaded / total})`;
+  loadingCount.textContent = `${mb(loaded)} / ${mb(total)} MB`;
+}
+
+async function download(url) {
+  const r = await fetch(url);
+  const total = Number(r.headers.get("content-length"));
+  if (!r.body || !total) return r.arrayBuffer();
+  const entry = { loaded: 0, total };
+  downloads.set(url, entry);
+  const chunks = [];
+  let received = 0;
+  const reader = r.body.getReader();
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    received += value.length;
+    entry.loaded = Math.min(received, total);
+    showProgress();
+  }
+  entry.loaded = total;
+  showProgress();
+  return new Blob(chunks).arrayBuffer();
+}
+
 const json = (url) => fetch(url).then((r) => (r.ok ? r.json() : []));
 const metaReady = fetch("data/meta.json").then((r) => r.json());
 const lightReady = loadLightTexture();
@@ -162,7 +201,10 @@ const shared = {
 };
 
 async function loadLightTexture() {
-  const tex = await new THREE.TextureLoader().loadAsync("data/light.webp");
+  const buf = await download("data/light.webp");
+  const url = URL.createObjectURL(new Blob([buf], { type: "image/webp" }));
+  const tex = await new THREE.TextureLoader().loadAsync(url);
+  URL.revokeObjectURL(url);
   tex.colorSpace = THREE.NoColorSpace;
   tex.minFilter = THREE.LinearMipmapLinearFilter;
   tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
@@ -171,10 +213,8 @@ async function loadLightTexture() {
 
 async function fetchMesh(prefix) {
   if (!("DecompressionStream" in window))
-    return fetch(`data/${prefix}.mesh`).then((r) => r.arrayBuffer());
-  const buf = await fetch(`data/${prefix}.mesh.gz`).then((r) =>
-    r.arrayBuffer(),
-  );
+    return download(`data/${prefix}.mesh`);
+  const buf = await download(`data/${prefix}.mesh.gz`);
   const head = new Uint8Array(buf, 0, 2);
   if (head[0] !== 0x1f || head[1] !== 0x8b) return buf;
   const stream = new Blob([buf])

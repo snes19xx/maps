@@ -75,8 +75,10 @@
         inset: 0;
         z-index: 10;
         display: flex;
+        flex-direction: column;
         align-items: center;
         justify-content: center;
+        gap: 14px;
         background: #07080b;
         font-family: "CMU Serif", serif;
         font-size: 1.25rem;
@@ -88,16 +90,35 @@
         opacity: 0;
         pointer-events: none;
       }
-      #loading span {
+      #loading .label span {
         display: inline-block;
         width: 0.5em;
         animation: blink 1.4s infinite both;
       }
-      #loading span:nth-child(2) {
+      #loading .label span:nth-child(2) {
         animation-delay: 0.2s;
       }
-      #loading span:nth-child(3) {
+      #loading .label span:nth-child(3) {
         animation-delay: 0.4s;
+      }
+      #loading .bar {
+        width: 180px;
+        height: 1px;
+        background: rgba(168, 155, 136, 0.18);
+        overflow: hidden;
+      }
+      #loading .bar > div {
+        height: 100%;
+        background: #d9ccb8;
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.2s linear;
+      }
+      #loading .count {
+        min-height: 1.2em;
+        font-size: 0.85rem;
+        font-variant-numeric: tabular-nums;
+        color: #6f6656;
       }
       @keyframes blink {
         0%,
@@ -126,7 +147,7 @@
     </script>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
     <link rel="preload" href="data/buildings.mesh.gz" as="fetch" crossorigin="anonymous" />
-    <link rel="preload" href="data/light.webp" as="image" type="image/webp" crossorigin="anonymous" />
+    <link rel="preload" href="data/light.webp" as="fetch" crossorigin="anonymous" />
     <link rel="preload" href="data/meta.json" as="fetch" crossorigin="anonymous" />
     <link rel="modulepreload" href="js/main.js" />
     <link rel="modulepreload" href="js/shaders.js" />
@@ -148,7 +169,11 @@
     <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/meshopt_decoder.module.js" />
   </head>
   <body>
-    <div id="loading">loading<span>.</span><span>.</span><span>.</span></div>
+    <div id="loading">
+      <div class="label">loading<span>.</span><span>.</span><span>.</span></div>
+      <div class="bar"><div></div></div>
+      <div class="count"></div>
+    </div>
     <div class="title">
       <h1>Downtown Toronto Cyberpunk</h1>
       <p>map by <a href="https://snes19xx.github.io/">snes</a></p>
