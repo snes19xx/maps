@@ -156,6 +156,24 @@ document
   .querySelectorAll(".section-head, .int-preview")
   .forEach((el) => sectionObs.observe(el));
 
+const navLinks = document.querySelectorAll('.section-nav a[href^="#"]');
+const navObs = new IntersectionObserver(
+  (entries) => {
+    entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      navLinks.forEach((a) => {
+        if (a.getAttribute("href") === `#${e.target.id}`)
+          a.setAttribute("aria-current", "true");
+        else a.removeAttribute("aria-current");
+      });
+    });
+  },
+  { rootMargin: "-35% 0px -60% 0px" },
+);
+document
+  .querySelectorAll(".map-section[id]")
+  .forEach((el) => navObs.observe(el));
+
 const lightbox = document.getElementById("lightbox");
 const lbInner = document.getElementById("lbInner");
 const lbCounter = document.getElementById("lbCounter");
