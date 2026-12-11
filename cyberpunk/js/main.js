@@ -129,7 +129,19 @@ addEventListener("keydown", (e) => {
   else flyTo(e.key);
 });
 
-const meta = await fetch("data/meta.json").then((r) => r.json());
+const json = (url) => fetch(url).then((r) => (r.ok ? r.json() : []));
+const metaReady = fetch("data/meta.json").then((r) => r.json());
+const lightReady = loadLightTexture();
+const buildingsReady = loadMesh("buildings");
+const gardinerReady = loadMesh("gardiner");
+const extrasReady = Promise.all([
+  json("data/cranes.json"),
+  json("data/rails.json"),
+  json("data/traffic.json"),
+  gardinerReady,
+]);
+
+const meta = await metaReady;
 
 const heights = meta.buildings.heights;
 const cnTower = heights.indexOf(Math.max(...heights));
@@ -144,24 +156,35 @@ const shared = {
   uFogFalloff: { value: 45 },
   uSmogDensity: { value: 0.0014 },
   uHazeTint: { value: 1 },
-  uLight: { value: await loadLightTexture() },
+  uLight: { value: await lightReady },
   uExtent: { value: new THREE.Vector4(...meta.extent) },
   uSodium: { value: palette.sodium },
 };
 
 async function loadLightTexture() {
-  const tex = await new THREE.TextureLoader().loadAsync("data/light.png");
+  const tex = await new THREE.TextureLoader().loadAsync("data/light.webp");
   tex.colorSpace = THREE.NoColorSpace;
   tex.minFilter = THREE.LinearMipmapLinearFilter;
   tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
   return tex;
 }
 
+async function fetchMesh(prefix) {
+  if (!("DecompressionStream" in window))
+    return fetch(`data/${prefix}.mesh`).then((r) => r.arrayBuffer());
+  const buf = await fetch(`data/${prefix}.mesh.gz`).then((r) =>
+    r.arrayBuffer(),
+  );
+  const head = new Uint8Array(buf, 0, 2);
+  if (head[0] !== 0x1f || head[1] !== 0x8b) return buf;
+  const stream = new Blob([buf])
+    .stream()
+    .pipeThrough(new DecompressionStream("gzip"));
+  return new Response(stream).arrayBuffer();
+}
+
 async function loadMesh(prefix) {
-  const [buf] = await Promise.all([
-    fetch(`data/${prefix}.mesh`).then((r) => r.arrayBuffer()),
-    MeshoptDecoder.ready,
-  ]);
+  const [buf] = await Promise.all([fetchMesh(prefix), MeshoptDecoder.ready]);
   const [count, indexCount, vertexBytes] = new Uint32Array(buf, 0, 3);
   const verts = new Int16Array(count * 4);
   const idx = new Uint32Array(indexCount);
@@ -252,7 +275,7 @@ const ground = new THREE.Mesh(
 ground.rotation.x = -Math.PI / 2;
 scene.add(ground);
 
-const buildingGeo = await loadMesh("buildings");
+const buildingGeo = await buildingsReady;
 {
   const pos = buildingGeo.attributes.position.array;
   const bid = buildingGeo.attributes.bid.array;
@@ -273,23 +296,6 @@ scene.add(
 );
 const roofs = roofCorners(buildingGeo);
 scene.add(beacons(roofs, 90));
-
-const cranes = buildCranes({
-  sites: await fetch("data/cranes.json").then((r) => (r.ok ? r.json() : [])),
-  roofs: roofList(roofs),
-  lineMaterial: new THREE.ShaderMaterial({
-    uniforms: {
-      ...shared,
-      uSteel: { value: palette.steel },
-      uUplight: { value: palette.uplight },
-    },
-    vertexShader: craneVertex,
-    fragmentShader: craneFragment,
-  }),
-  beaconMaterial: lightMaterial(palette.beacon, false),
-  workMaterial: lightMaterial(palette.workLight, true),
-});
-scene.add(cranes);
 
 function roofList({ top, corners }) {
   const list = [];
@@ -385,54 +391,6 @@ function beacons({ top, corners }, minHeight) {
   );
   return new THREE.Points(g, lightMaterial(palette.beacon, false));
 }
-const gardinerGeo = await loadMesh("gardiner");
-scene.add(
-  new THREE.Mesh(
-    gardinerGeo,
-    buildingMaterial({
-      windows: false,
-      wall: new THREE.Color(0x15151a),
-      side: THREE.DoubleSide,
-    }),
-  ),
-);
-
-const trains = buildTrains({
-  chains: await fetch("data/rails.json").then((r) => (r.ok ? r.json() : [])),
-  bodyMaterial: new THREE.ShaderMaterial({
-    uniforms: {
-      ...shared,
-      uSteel: { value: palette.trainBody },
-      uUplight: { value: palette.uplight },
-      uWindow: { value: palette.trainWindow },
-    },
-    vertexShader: trainVertex,
-    fragmentShader: trainFragment,
-  }),
-  headMaterial: lightMaterial(palette.headlight, true),
-  tailMaterial: lightMaterial(palette.taillight, true),
-});
-scene.add(trains);
-
-const traffic = buildTraffic({
-  chains: await fetch("data/traffic.json").then((r) => (r.ok ? r.json() : [])),
-  deckGeometry: gardinerGeo,
-  quant: meta.quant,
-  material: new THREE.ShaderMaterial({
-    uniforms: {
-      ...shared,
-      uPixelRatio: { value: renderer.getPixelRatio() },
-      uHead: { value: palette.headlight },
-      uTail: { value: palette.taillight },
-    },
-    vertexShader: trafficVertex,
-    fragmentShader: trafficFragment,
-    transparent: true,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-  }),
-});
-scene.add(traffic);
 
 const composer = new EffectComposer(
   renderer,
@@ -477,6 +435,10 @@ function fitToWindow() {
 }
 addEventListener("resize", fitToWindow);
 
+let cranes = null;
+let trains = null;
+let traffic = null;
+
 const loader = document.getElementById("loading");
 const clock = new THREE.Clock();
 renderer.setAnimationLoop(() => {
@@ -485,10 +447,77 @@ renderer.setAnimationLoop(() => {
   shared.uTime.value = clock.elapsedTime;
   grade.uniforms.uTime.value = clock.elapsedTime;
   stepFlight(dt);
-  cranes.userData.update(clock.elapsedTime);
-  trains.userData.update(Math.min(dt, 0.1));
-  traffic.userData.update(Math.min(dt, 0.1));
+  cranes?.userData.update(clock.elapsedTime);
+  trains?.userData.update(Math.min(dt, 0.1));
+  traffic?.userData.update(Math.min(dt, 0.1));
   controls.update();
   composer.render();
   if (!loader.classList.contains("done")) requestAnimationFrame(() => loader.classList.add("done"));
 });
+
+const [craneSites, railChains, trafficChains, gardinerGeo] = await extrasReady;
+
+cranes = buildCranes({
+  sites: craneSites,
+  roofs: roofList(roofs),
+  lineMaterial: new THREE.ShaderMaterial({
+    uniforms: {
+      ...shared,
+      uSteel: { value: palette.steel },
+      uUplight: { value: palette.uplight },
+    },
+    vertexShader: craneVertex,
+    fragmentShader: craneFragment,
+  }),
+  beaconMaterial: lightMaterial(palette.beacon, false),
+  workMaterial: lightMaterial(palette.workLight, true),
+});
+scene.add(cranes);
+
+scene.add(
+  new THREE.Mesh(
+    gardinerGeo,
+    buildingMaterial({
+      windows: false,
+      wall: new THREE.Color(0x15151a),
+      side: THREE.DoubleSide,
+    }),
+  ),
+);
+
+trains = buildTrains({
+  chains: railChains,
+  bodyMaterial: new THREE.ShaderMaterial({
+    uniforms: {
+      ...shared,
+      uSteel: { value: palette.trainBody },
+      uUplight: { value: palette.uplight },
+      uWindow: { value: palette.trainWindow },
+    },
+    vertexShader: trainVertex,
+    fragmentShader: trainFragment,
+  }),
+  headMaterial: lightMaterial(palette.headlight, true),
+  tailMaterial: lightMaterial(palette.taillight, true),
+});
+scene.add(trains);
+
+traffic = buildTraffic({
+  chains: trafficChains,
+  deckGeometry: gardinerGeo,
+  quant: meta.quant,
+  material: new THREE.ShaderMaterial({
+    uniforms: {
+      ...shared,
+      uPixelRatio: { value: renderer.getPixelRatio() },
+      uHead: { value: palette.headlight },
+      uTail: { value: palette.taillight },
+    },
+    vertexShader: trafficVertex,
+    fragmentShader: trafficFragment,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  }),
+});
+scene.add(traffic);

@@ -82,7 +82,7 @@
         font-size: 1.25rem;
         letter-spacing: 0.08em;
         color: #a89b88;
-        transition: opacity 1.2s ease;
+        transition: opacity 0.4s ease;
       }
       #loading.done {
         opacity: 0;
@@ -124,6 +124,28 @@
         }
       }
     </script>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="preload" href="data/buildings.mesh.gz" as="fetch" crossorigin="anonymous" />
+    <link rel="preload" href="data/light.webp" as="image" type="image/webp" crossorigin="anonymous" />
+    <link rel="preload" href="data/meta.json" as="fetch" crossorigin="anonymous" />
+    <link rel="modulepreload" href="js/main.js" />
+    <link rel="modulepreload" href="js/shaders.js" />
+    <link rel="modulepreload" href="js/cranes.js" />
+    <link rel="modulepreload" href="js/traffic.js" />
+    <link rel="modulepreload" href="js/trains.js" />
+    <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" />
+    <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js" />
+    <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/EffectComposer.js" />
+    <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/Pass.js" />
+    <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/MaskPass.js" />
+    <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/RenderPass.js" />
+    <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/ShaderPass.js" />
+    <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/OutputPass.js" />
+    <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/UnrealBloomPass.js" />
+    <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/shaders/CopyShader.js" />
+    <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/shaders/OutputShader.js" />
+    <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/shaders/LuminosityHighPassShader.js" />
+    <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/meshopt_decoder.module.js" />
   </head>
   <body>
     <div id="loading">loading<span>.</span><span>.</span><span>.</span></div>
