@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Toronto Cyberpunk</title>
+    <style>
+      @font-face {
+        font-family: "CMU Serif";
+        src: url("../fonts/newcm10-book.woff2") format("woff2");
+        font-display: swap;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #07080b;
+        overflow: hidden;
+      }
+      canvas {
+        display: block;
+      }
+      body::after {
+        content: "";
+        position: fixed;
+        right: 0;
+        top: 0;
+        width: min(900px, 75vw);
+        height: 320px;
+        background: radial-gradient(
+          ellipse at 100% 0%,
+          rgba(4, 4, 6, 0.85) 0%,
+          rgba(4, 4, 6, 0.55) 40%,
+          rgba(4, 4, 6, 0) 72%
+        );
+        pointer-events: none;
+      }
+      .title {
+        z-index: 1;
+        text-shadow: 0 1px 12px rgba(0, 0, 0, 0.8);
+        position: fixed;
+        right: 44px;
+        top: 40px;
+        text-align: right;
+        font-family: "CMU Serif", serif;
+        color: #d9ccb8;
+        pointer-events: none;
+        user-select: none;
+      }
+      .title h1 {
+        margin: 0;
+        font-size: clamp(1.65rem, 2.41vw, 2.66rem);
+        font-weight: 400;
+        letter-spacing: 0.01em;
+        line-height: 1;
+      }
+      .title p {
+        margin: 12px 0 0;
+        font-size: 1.4rem;
+        color: #a89b88;
+        letter-spacing: 0.02em;
+      }
+      .title a {
+        color: #d9ccb8;
+        text-decoration: none;
+        border-bottom: 1px solid rgba(217, 204, 184, 0.35);
+        pointer-events: auto;
+        transition: border-color 0.2s;
+      }
+      .title a:hover {
+        border-color: #d9ccb8;
+      }
+      #loading {
+        position: fixed;
+        inset: 0;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #07080b;
+        font-family: "CMU Serif", serif;
+        font-size: 1.25rem;
+        letter-spacing: 0.08em;
+        color: #a89b88;
+        transition: opacity 1.2s ease;
+      }
+      #loading.done {
+        opacity: 0;
+        pointer-events: none;
+      }
+      #loading span {
+        display: inline-block;
+        width: 0.5em;
+        animation: blink 1.4s infinite both;
+      }
+      #loading span:nth-child(2) {
+        animation-delay: 0.2s;
+      }
+      #loading span:nth-child(3) {
+        animation-delay: 0.4s;
+      }
+      @keyframes blink {
+        0%,
+        80%,
+        100% {
+          opacity: 0.15;
+        }
+        40% {
+          opacity: 1;
+        }
+      }
+      @media (max-width: 600px) {
+        .title {
+          right: 22px;
+          top: 22px;
+        }
+      }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="loading">loading<span>.</span><span>.</span><span>.</span></div>
+    <div class="title">
+      <h1>Downtown Toronto Cyberpunk</h1>
+      <p>map by <a href="https://snes19xx.github.io/">snes</a></p>
+    </div>
+    <script type="module" src="js/main.js"></script>
+  </body>
+</html>

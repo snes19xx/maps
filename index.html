@@ -4,6 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Maps by @snes19xx</title>
+    <link rel="icon" type="image/svg+xml" href="https://snes19xx.github.io/cartridge.svg" />
+    <link rel="icon" type="image/png" sizes="256x256" href="https://snes19xx.github.io/cartridge.png" />
     <link rel="preload" href="manifest.json" as="fetch" />
     <link rel="preload" href="previews/ringsofsaturn.webp" as="image" />
     <script src="index.js" defer></script>
@@ -129,7 +131,8 @@
         content-visibility: auto;
         contain-intrinsic-size: 0 600px;
       }
-      #interactive {
+      #interactive,
+      #featured {
         content-visibility: visible;
       }
       .map-section:last-child {
@@ -491,11 +494,37 @@
       <h1><a href="index.html">Maps</a></h1>
       <nav class="section-nav">
         <a href="https://github.com/snes19xx">Github</a>
+        <a href="#featured">Featured</a>
         <a href="#zelda">Zelda Collection</a>
         <a href="#interactive">Interactive</a>
         <a href="#static">Static</a>
       </nav>
     </div>
+
+    <section class="map-section" id="featured">
+      <div class="section-head">
+        <h3>Featured</h3>
+        <span class="section-count">1 map</span>
+      </div>
+      <div class="int-grid">
+        <div
+          class="int-preview"
+          data-src="cyberpunk/index.html"
+          data-label="Toronto Cyberpunk"
+          role="button"
+          tabindex="0"
+          aria-label="Open Toronto Cyberpunk"
+        >
+          <img
+            src="previews/cyberpunk.webp"
+            width="1080"
+            height="675"
+            alt="Toronto Cyberpunk"
+            decoding="async"
+          />
+        </div>
+      </div>
+    </section>
 
     <section class="map-section" id="zelda">
       <div class="section-head">
